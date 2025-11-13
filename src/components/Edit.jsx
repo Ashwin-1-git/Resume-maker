@@ -1,4 +1,4 @@
-import React, { useState,useRef } from 'react'
+import React, { useState, useRef } from 'react'
 import { FaEdit } from "react-icons/fa";
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -6,6 +6,7 @@ import Typography from '@mui/material/Typography';
 import Modal from '@mui/material/Modal';
 import TextField from '@mui/material/TextField';
 import { FaXmark } from "react-icons/fa6";
+import { updateResumeAPI } from '../services/allAPI';
 
 
 
@@ -25,30 +26,52 @@ const style = {
 
 function Edit({ resumeDetails, setResumeDetails }) {
     const [open, setOpen] = useState(false)
-     const skillRef = useRef()
-    
+    const skillRef = useRef()
+
 
     const handleOpen = () => setOpen(true);
     const handleClose = () => setOpen(false);
-// remove skill
-      const removeSkill = (skill)=>{
-    setResumeDetails({...resumeDetails,userSkills:resumeDetails.userSkills.filter(item=>item!=skill)})
-  }
+    // remove skill
+    const removeSkill = (skill) => {
+        setResumeDetails({ ...resumeDetails, userSkills: resumeDetails.userSkills.filter(item => item != skill) })
+    }
 
-// adding skill
+    // adding skill
 
-const addSkill =(skill)=>{
-if (resumeDetails.userSkills.includes(skill)) {
-   alert("the given skill is already added,please add another..!")
-     // to clear add skill text box
-     skillRef.current.value = ""
+    const addSkill = (skill) => {
+        if (resumeDetails.userSkills.includes(skill)) {
+            alert("the given skill is already added,please add another..!")
+            // to clear add skill text box
+            skillRef.current.value = ""
 
-}else{
-  setResumeDetails({...resumeDetails,userSkills:[...resumeDetails.userSkills,skill]})
-  // to clear add skill text box
-  skillRef.current.value = ""
-}
-}
+        } else {
+            setResumeDetails({ ...resumeDetails, userSkills: [...resumeDetails.userSkills, skill] })
+            // to clear add skill text box
+            skillRef.current.value = ""
+        }
+    }
+
+    const handleResumeUpdate = async () => {
+        const { id, username, jobtiles, location } = resumeDetails
+        if (!username && !jobtiles && !location) {
+            alert("please fill the form completely...")
+        } else {
+            // api
+            console.log("Api call");
+            try {
+                  const result = await updateResumeAPI(id,resumeDetails)
+                  console.log(result);
+                  if (result.status==200) {
+                    alert("Resume updated Sucessfully!!!")
+                    handleClose()
+                  }
+                  
+            } catch (err) {
+                console.log(err);
+
+            }
+        }
+    }
 
 
     return (
@@ -106,26 +129,26 @@ if (resumeDetails.userSkills.includes(skill)) {
                             </div>
                         </div>
                         {/* skill */}
-                          <div>
-          <h3>Skills</h3>
-          <div className='d-flex align-items-center justify-content-center p-3 w-100' >
-            <input ref={skillRef} placeholder='Add skills' type="text" className='form-control' />
-            <Button onClick={()=>addSkill(skillRef.current.value)} variant='text' >Add</Button>
-          </div>
-         
-          <h5>Added  skills</h5>
-          <div className='d-flex flex-wrap justify-content-center my-3' >
-            {
-              resumeDetails.userSkills?.length>0?
-              resumeDetails.userSkills?.map((skill,index)=>(
-                <Button key={index}  variant='contained' className='m-1' >{skill}<FaXmark onClick={()=>removeSkill(skill)} className='ms-2' /> </Button>
+                        <div>
+                            <h3>Skills</h3>
+                            <div className='d-flex align-items-center justify-content-center p-3 w-100' >
+                                <input ref={skillRef} placeholder='Add skills' type="text" className='form-control' />
+                                <Button onClick={() => addSkill(skillRef.current.value)} variant='text' >Add</Button>
+                            </div>
 
-              ))
-              :
-              <p className='fw-bolder' > no skills added yet</p>
-            }
-          </div>
-        </div>
+                            <h5>Added  skills</h5>
+                            <div className='d-flex flex-wrap justify-content-center my-3' >
+                                {
+                                    resumeDetails.userSkills?.length > 0 ?
+                                        resumeDetails.userSkills?.map((skill, index) => (
+                                            <Button key={index} variant='contained' className='m-1' >{skill}<FaXmark onClick={() => removeSkill(skill)} className='ms-2' /> </Button>
+
+                                        ))
+                                        :
+                                        <p className='fw-bolder' > no skills added yet</p>
+                                }
+                            </div>
+                        </div>
                         {/* summary */}
                         <div>
                             <h3> Summary</h3>
@@ -135,7 +158,7 @@ if (resumeDetails.userSkills.includes(skill)) {
                         </div>
                         {/* button for update */}
                         <div className='my-3' >
-                       <button className='btn btn-warning text-light' >update</button>
+                            <button onClick={handleResumeUpdate} className='btn btn-warning text-light' >update</button>
                         </div>
                     </Box>
                 </Box>
