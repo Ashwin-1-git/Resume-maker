@@ -20,5 +20,13 @@ export const updateResumeAPI = async (id,resume)=>{
 export const addHistory = async (history)=>{
     return await commonAPI(`${ServerURL}/history`,"POST",history)
 }
-// get histroy api
+// get histroy api - called from history component
+export const getHistoryAPI = async ()=>{
+    return await commonAPI(`${ServerURL}/history`,"GET",{})
+}
+
 // remove histroy api
+export const removeHistoryAPI = async (id)=>{
+    return await commonAPI(`${ServerURL}/history/${id}`,"DELETE",{})
+}
+
